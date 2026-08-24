@@ -1,0 +1,4 @@
+# Generated output (regenerate with ./build.sh)
+/3mf/
+*.stl
+*.png
