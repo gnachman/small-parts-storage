@@ -14,7 +14,7 @@ $fn = 64;
 
 // ---- What to render -----------------------------------------------------------
 // Pick the part here (dropdown in the OpenSCAD Customizer):
-part = "drawer"; // [drawer, cross_single, cross_double, cross_half, long_single, long_double, long_half, fittest_guide, fittest_blade]
+part = "drawer"; // [drawer, cross_single, cross_double, cross_half, long_single, long_double, long_half, fittest_guide, fittest_blade, label1, label2, label3, label4, label5, label6, label_full]
 double_height = false;       // false = 1.5" tall, true = 3.125" tall
 
 // ---- Overall drawer -----------------------------------------------------------
@@ -74,6 +74,18 @@ div_lap_over   = 0.02;       // slot cut this far past halfway ("a hair over hal
 div_end_gap = 0.13;          // total span clearance (was 0.08; +0.05 to shorten)
 div_top_gap = 0.08;          // clearance below the rim (plate height)
 
+// ---- Back-wall label backers --------------------------------------------------
+// A plate that sticks (double-sided tape) to the inside of the back wall to
+// carry labels for the back-row compartments, where the end-wall guide ribs
+// block labeling the dividers themselves. Grooves on the wall-facing side clear
+// the ribs so the plate sits flat. Widths span a whole number of compartment
+// columns: the smallest (1 column) fits between two dividers in adjacent guides;
+// label_full spans the entire inside width.
+label_front      = 0.06;     // solid plate in front of the deepest groove
+label_cut_clear  = 0.02;     // clearance around each rib inside its groove
+label_edge_clear = 0.02;     // gap to the bounding divider rib (or side wall)
+label_h_clear    = 0.02;     // gap below the rim
+
 // =============================================================================
 // Assembly dispatch
 // =============================================================================
@@ -97,6 +109,15 @@ scale(inch) {
     // fit-test coupons: print both, slide the blade into the guide to feel the fit
     else if (part == "fittest_guide") fittest_guide();
     else if (part == "fittest_blade") fittest_blade();
+    // back-wall label backers: labelN spans N compartment columns between two
+    // dividers; label_full spans the whole inside width.
+    else if (part == "label1") label_backer(1);
+    else if (part == "label2") label_backer(2);
+    else if (part == "label3") label_backer(3);
+    else if (part == "label4") label_backer(4);
+    else if (part == "label5") label_backer(5);
+    else if (part == "label6") label_backer(6);
+    else if (part == "label_full") label_backer(num_guides_end + 1, true, true);
 }
 
 // =============================================================================
@@ -330,4 +351,39 @@ module fittest_blade() {
     // divider, so it also exercises the fillet clearance at the root.
     translate([div_end_gap/2, 0, 0])
         cube([rib_proj + 0.25, div_thick, fittest_h]);
+}
+
+// =============================================================================
+// Back-wall label backer.
+//   cols       : number of compartment columns spanned
+//   left_open  : true if the left end butts a side wall (no rib to clear),
+//                false if it butts a divider (clear that guide's near rib)
+//   right_open : same for the right end
+// Modeled flat for printing: width along X, full interior height along Y,
+// thickness along Z, with the smooth label face on the bed (z = 0) and the
+// rib-clearing grooves opening upward, so it prints support-free. The interior
+// guide lines it spans (always ribs, whether or not a divider is inserted) each
+// get a full-height groove on the back (wall) face.
+// =============================================================================
+module label_backer(cols, left_open = false, right_open = false) {
+    p        = W_inner / (num_guides_end + 1);       // guide pitch
+    half_env = slot_gap/2 + rib_width + rib_fillet;  // guide centre to rib edge
+    gdepth   = rib_proj + label_cut_clear;           // groove depth
+    gwidth   = 2*half_env + 2*label_cut_clear;       // groove width (clears a pair)
+    thick    = gdepth + label_front;
+    h        = single_in - label_h_clear;
+
+    left_in  = left_open  ? label_edge_clear : half_env + label_edge_clear;
+    right_in = right_open ? label_edge_clear : half_env + label_edge_clear;
+    width    = cols*p - left_in - right_in;
+
+    difference() {
+        cube([width, h, thick]);
+        // groove per interior guide line (back face is the top, z = thick)
+        for (j = [1 : cols-1]) {
+            gx = j*p - left_in;                      // guide x in plate coords
+            translate([gx - gwidth/2, -1, thick - gdepth])
+                cube([gwidth, h + 2, gdepth + 1]);
+        }
+    }
 }

@@ -2,3 +2,6 @@
 /3mf/
 *.stl
 *.png
+
+# macOS
+.DS_Store

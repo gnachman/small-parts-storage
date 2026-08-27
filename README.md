@@ -18,6 +18,9 @@ inches (the model scales to millimeters on export).
 - Dividers with half-lap slots so the lengthwise and crosswise plates interlock
   into an egg-crate grid. Available full-height (single and double) and
   half-height (for single drawers).
+- Back-wall label backers that tape to the inside back wall to hold labels for
+  the back-row compartments (where the guide ribs block labeling the dividers).
+  Grooves clear the ribs; widths span 1 column up to the full drawer width.
 - Fit-test coupons for dialing in the divider slot clearance on your printer.
 
 ## Requirements
@@ -50,6 +53,8 @@ Set `part` to one of:
 | `drawer` | The drawer. `double_height` toggles 1.5" vs 3.125"; `flange_bottom` toggles top vs bottom flanges. |
 | `cross_single` / `cross_double` / `cross_half` | Cross dividers (span the width, ride the side-wall guides). |
 | `long_single` / `long_double` / `long_half` | Long dividers (span the length, ride the end-wall guides). |
+| `label1` ... `label6` | Back-wall label backers spanning 1 to 6 compartment columns (between two dividers). |
+| `label_full` | Back-wall label backer spanning the full inside width. |
 | `fittest_guide` / `fittest_blade` | Fit-test coupons (see below). |
 
 `build.sh` emits the two bottom-flange drawers, all six divider types, and both

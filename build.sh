@@ -32,6 +32,14 @@ build_one divider_long_half    -D 'part="long_half"'
 build_one fittest_guide -D 'part="fittest_guide"'
 build_one fittest_blade -D 'part="fittest_blade"'
 
+build_one label_1col      -D 'part="label1"'
+build_one label_2col      -D 'part="label2"'
+build_one label_3col      -D 'part="label3"'
+build_one label_4col      -D 'part="label4"'
+build_one label_5col      -D 'part="label5"'
+build_one label_6col      -D 'part="label6"'
+build_one label_fullwidth -D 'part="label_full"'
+
 echo
 echo "Done. Wrote to: $OUT"
 ls -1 "$OUT"
